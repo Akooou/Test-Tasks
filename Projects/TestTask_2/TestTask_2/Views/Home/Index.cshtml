@@ -1,0 +1,92 @@
+﻿@model List<TestTask_2.Models.Item>
+
+@{
+    ViewData["Title"] = "Дерево данных";
+}
+
+<h2>Иерархическая таблица</h2>
+
+<button class="btn btn-primary" onclick="openAddModal(null)">Добавить корневой элемент</button>
+
+<hr />
+
+<ul id="root-list">
+    @foreach (var item in Model)
+    {
+        <li style="list-style:none; margin-bottom: 10px;">
+            <div style="border: 1px solid #ccc; padding: 10px; display: inline-block;">
+                <button class="btn btn-sm btn-outline-secondary" onclick="loadChildren(@item.Id, this)">+</button>
+                <strong>@item.Name</strong>
+
+                <button class="btn btn-sm btn-info" onclick="openEditModal(@item.Id, '@item.Name')">ред.</button>
+                <button class="btn btn-sm btn-success" onclick="openAddModal(@item.Id)">+</button>
+                <a href="/Home/Delete?id=@item.Id" class="btn btn-sm btn-danger" onclick="return confirm('Удалить?')">х</a>
+            </div>
+            <ul id="box-@item.Id"></ul>
+        </li>
+    }
+</ul>
+
+<div class="modal fade" id="itemModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form action="/Home/Save" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Редактировать</h5>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="itemId" />
+                    <input type="hidden" name="pid" id="itemPid" />
+
+                    <div class="form-group">
+                        <label>Название элемента:</label>
+                        <input type="text" name="name" id="itemName" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="$('#itemModal').modal('hide')">Закрыть</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        
+        function loadChildren(parentId, btn) {
+            var box = $('#box-' + parentId);
+
+            
+            if (box.html().trim() !== "") {
+                box.toggle();
+                $(btn).text(box.is(':visible') ? '-' : '+');
+                return;
+            }
+
+            
+            $.get('/Home/GetChildren?pid=' + parentId, function(data) {
+                box.html(data);
+                $(btn).text('-');
+            });
+        }
+
+        
+        function openAddModal(parentId) {
+            $('#itemId').val(0);
+            $('#itemPid').val(parentId);
+            $('#itemName').val('');
+            $('#modalTitle').text('Добавить новый элемент');
+            $('#itemModal').modal('show');
+        }
+
+        
+        function openEditModal(id, name) {
+            $('#itemId').val(id);
+            $('#itemName').val(name);
+            $('#modalTitle').text('Редактировать элемент');
+            $('#itemModal').modal('show');
+        }
+    </script>
+}

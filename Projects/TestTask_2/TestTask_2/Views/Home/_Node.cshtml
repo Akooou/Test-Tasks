@@ -1,0 +1,21 @@
+﻿@model List<TestTask_2.Models.Item>
+
+@foreach (var i in Model)
+{
+    <li style="list-style:none; margin-left:25px; margin-top:10px;">
+        <div style="border: 1px solid #ddd; padding: 8px; display: inline-block;">
+            
+            <button class="btn btn-sm btn-light" onclick="loadChildren(@i.Id, this)">+</button>
+
+            <span>@i.Name</span>
+
+            
+            <button class="btn btn-sm text-primary" onclick="openEditModal(@i.Id, '@i.Name')">ред.</button>
+            <button class="btn btn-sm text-success" onclick="openAddModal(@i.Id)">+</button>
+            <a href="/Home/Delete?id=@i.Id" class="btn btn-sm text-danger" onclick="return confirm('Удалить этот элемент и его детей?')">х</a>
+        </div>
+
+        
+        <ul id="box-@i.Id"></ul>
+    </li>
+}
